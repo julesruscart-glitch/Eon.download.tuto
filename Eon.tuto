@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EON TUTO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#07242b;
+    --bg-mid:#0c3b44;
+    --aqua:#2dd4c8;
+    --blue:#3fa9f5;
+    --foam:#eafcfa;
+    --glass-border:rgba(255,255,255,0.18);
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0;
+    height:100%;
+    background:linear-gradient(-45deg, #1a0b2e, #4a0e4e, #7d1a52, #2d0a31);
+    background-size:400% 400%;
+    animation:gradientMove 5s ease infinite;
+    color:var(--foam);
+    font-family:'Nunito Sans', sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+
+  @keyframes gradientMove{
+    0%{ background-position:0% 50%; }
+    50%{ background-position:100% 50%; }
+    100%{ background-position:0% 50%; }
+  }
+
+  .stage{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:clamp(1.2rem, 4vw, 2.2rem);
+    padding:2rem;
+    text-align:center;
+  }
+
+  h1{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:clamp(2.4rem, 9vw, 4.5rem);
+    margin:0;
+    letter-spacing:0.04em;
+    background:linear-gradient(120deg, var(--aqua), var(--foam) 50%, var(--blue));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    filter:drop-shadow(0 4px 18px rgba(63,169,245,0.35));
+  }
+
+  .tank{
+    position:relative;
+    width:min(58vw, 220px);
+    height:min(58vw, 300px);
+    border-radius:14px;
+    background:#000000;
+    border:2px solid var(--glass-border);
+    box-shadow:
+      inset 0 0 24px rgba(255,255,255,0.06),
+      0 18px 40px rgba(0,0,0,0.35);
+    overflow:hidden;
+    cursor:pointer;
+    padding:0;
+    appearance:none;
+    transition:transform .15s ease, box-shadow .3s ease;
+  }
+  .tank:hover{ transform:translateY(-2px); }
+  .tank:active{ transform:translateY(1px) scale(0.99); }
+  .tank:focus-visible{
+    outline:3px solid var(--aqua);
+    outline-offset:3px;
+  }
+  .tank.overflow{
+    animation:flash .45s ease;
+  }
+  @keyframes flash{
+    0%{ box-shadow:inset 0 0 24px rgba(255,255,255,0.06), 0 18px 40px rgba(0,0,0,0.35); }
+    40%{ box-shadow:inset 0 0 50px rgba(255,255,255,0.5), 0 18px 40px rgba(63,169,245,0.6); }
+    100%{ box-shadow:inset 0 0 24px rgba(255,255,255,0.06), 0 18px 40px rgba(0,0,0,0.35); }
+  }
+
+  .fill{
+    position:absolute;
+    bottom:0; left:0;
+    width:100%;
+    height:0%;
+    background:linear-gradient(180deg, var(--blue), var(--aqua));
+    transition:height .6s cubic-bezier(.4,0,.2,1);
+    overflow:hidden;
+  }
+  .fill::before, .fill::after{
+    content:'';
+    position:absolute;
+    left:50%; top:0;
+    width:220%;
+    aspect-ratio:1;
+    border-radius:45%;
+    background:rgba(255,255,255,0.16);
+    transform:translate(-50%,-65%) rotate(0deg);
+    animation:wave 7s linear infinite;
+  }
+  .fill::after{
+    background:rgba(255,255,255,0.09);
+    animation-duration:11s;
+    animation-direction:reverse;
+  }
+  @keyframes wave{
+    from{ transform:translate(-50%,-65%) rotate(0deg); }
+    to{ transform:translate(-50%,-65%) rotate(360deg); }
+  }
+
+  .bubble{
+    position:absolute;
+    bottom:4px;
+    background:rgba(255,255,255,0.55);
+    border-radius:50%;
+    animation:rise linear forwards;
+    pointer-events:none;
+  }
+  @keyframes rise{
+    from{ transform:translateY(0); opacity:0.9; }
+    to{ transform:translateY(-170px); opacity:0; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html,body{ animation:none; }
+    .fill::before, .fill::after{ animation:none; }
+    .bubble{ display:none; }
+    .tank{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="stage">
+    <h1>EON TUTO</h1>
+
+    <button class="tank" id="tank" aria-label="Verser de l'eau dans le réservoir">
+      <div class="fill" id="fill"></div>
+    </button>
+  </div>
+
+  <a id="teleport" href="https://youtu.be/VQ-MrFkMEkU" target="_blank" rel="noopener noreferrer" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">teleport</a>
+
+<script>
+  const tank = document.getElementById('tank');
+  const fill = document.getElementById('fill');
+  const teleport = document.getElementById('teleport');
+
+  function spawnBubble(){
+    const b = document.createElement('span');
+    b.className = 'bubble';
+    const size = 4 + Math.random() * 6;
+    b.style.left = (10 + Math.random() * 80) + '%';
+    b.style.width = size + 'px';
+    b.style.height = size + 'px';
+    b.style.animationDuration = (1.4 + Math.random() * 1.2) + 's';
+    fill.appendChild(b);
+    b.addEventListener('animationend', () => b.remove());
+  }
+
+  let filled = false;
+  let teleportTimer = null;
+
+  function resetTank(){
+    filled = false;
+    fill.style.height = '0%';
+  }
+
+  function pour(){
+    if (filled){
+      clearTimeout(teleportTimer);
+      resetTank();
+      return;
+    }
+
+    filled = true;
+    fill.style.height = '100%';
+    tank.classList.add('overflow');
+    for (let i = 0; i < 10; i++){
+      setTimeout(spawnBubble, i * 90);
+    }
+
+    teleportTimer = setTimeout(() => {
+      const ok = confirm('Se téléporter vers la vidéo ?');
+      if (ok){
+        teleport.click();
+      }
+      resetTank();
+    }, 500);
+  }
+
+  tank.addEventListener('click', pour);
+</script>
+
+</body>
+</html>
